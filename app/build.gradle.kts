@@ -3,6 +3,9 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+
+    // ROOM
+    id("com.google.devtools.ksp")
 }
 
 val localProps = Properties().apply {
@@ -32,7 +35,19 @@ android {
 
         manifestPlaceholders["mapsApiKey"] =
             localProps.getProperty("MAP_API_KEY")
-                ?: error("local.properties에 MAPS_API_KEY가 없습니다")
+                ?: error("local.properties에 MAP_API_KEY가 없습니다")
+
+        buildConfigField(
+            "String",
+            "SPOTIFY_CLIENT_ID",
+            "\"${localProps.getProperty("SPOTIFY_CLIENT_ID") ?: error("SPOTIFY_CLIENT_ID가 없습니다")}\""
+        )
+
+        buildConfigField(
+            "String",
+            "SPOTIFY_CLIENT_SECRET",
+            "\"${localProps.getProperty("SPOTIFY_CLIENT_SECRET") ?: error("SPOTIFY_CLIENT_SECRET이 없습니다")}\""
+        )
     }
 
     buildTypes {
@@ -72,4 +87,9 @@ dependencies {
 
     // Google Map
     implementation(libs.maps.compose)
+
+    // ROOM
+    val roomVersion = "2.8.4"
+    implementation("androidx.room:room-runtime:$roomVersion")
+    ksp("androidx.room:room-compiler:$roomVersion")
 }

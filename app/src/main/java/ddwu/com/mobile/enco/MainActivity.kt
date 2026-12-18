@@ -11,7 +11,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -57,12 +56,4 @@ fun TestMapScreen(modifier: Modifier = Modifier) {
             position = CameraPosition.fromLatLngZoom(LatLng(37.5665, 126.9780), 12f)
         }
     )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    EncoTheme {
-        Greeting("Android")
-    }
 }

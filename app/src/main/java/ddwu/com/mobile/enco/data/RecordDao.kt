@@ -1,8 +1,6 @@
 package ddwu.com.mobile.enco.data
 
 import androidx.room.Dao
-import androidx.room.Embedded
-import androidx.room.Relation
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
@@ -11,6 +9,7 @@ import ddwu.com.mobile.enco.data.entity.Record
 import ddwu.com.mobile.enco.data.entity.RecordArtist
 import ddwu.com.mobile.enco.data.entity.RecordTrack
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 @Dao
 abstract class RecordDao {
@@ -78,9 +77,48 @@ abstract class RecordDao {
         return record.id
     }
 
+    @Query("SELECT * FROM `Record` ORDER BY id DESC")
+    protected abstract suspend fun getRecords(): List<Record>
+
+    @Query("SELECT * FROM `Record` WHERE id = :recordId")
+    protected abstract suspend fun getRecord(recordId: Int): Record?
+
+    @Query("SELECT * FROM RecordArtist ORDER BY recordId, position")
+    protected abstract suspend fun getAllArtists(): List<RecordArtist>
+
+    @Query("SELECT * FROM RecordArtist WHERE recordId = :recordId ORDER BY position")
+    protected abstract suspend fun getArtists(recordId: Int): List<RecordArtist>
+
+    @Query("SELECT * FROM RecordTrack WHERE recordId = :recordId ORDER BY position")
+    protected abstract suspend fun getTracks(recordId: Int): List<RecordTrack>
+
     @Transaction
-    @Query("SELECT * FROM `Record` ORDER BY performanceDate DESC, id DESC")
-    abstract fun observeRecords(): Flow<List<RecordWithArtists>>
+    protected open suspend fun loadRecords(): List<RecordWithArtists> {
+        val records = getRecords()
+        val artistsByRecord = getAllArtists().groupBy { it.recordId }
+        return records.map { record ->
+            RecordWithArtists(record, artistsByRecord[record.id].orEmpty())
+        }
+    }
+
+    @Transaction
+    protected open suspend fun loadRecord(recordId: Int): RecordWithDetails? {
+        val record = getRecord(recordId) ?: return null
+        return RecordWithDetails(record, getArtists(recordId), getTracks(recordId))
+    }
+
+    // Each ID query watches for record changes. The loaders then read the full data in a transaction.
+    @Query("SELECT id FROM `Record`")
+    protected abstract fun observeRecordIds(): Flow<List<Int>>
+
+    @Query("SELECT id FROM `Record` WHERE id = :recordId")
+    protected abstract fun observeRecordId(recordId: Int): Flow<Int?>
+
+    fun observeRecords(): Flow<List<RecordWithArtists>> =
+        observeRecordIds().map { loadRecords() }
+
+    fun observeRecord(recordId: Int): Flow<RecordWithDetails?> =
+        observeRecordId(recordId).map { loadRecord(recordId) }
 
     @Query("SELECT trackId FROM RecordTrack WHERE recordId = :recordId ORDER BY position")
     abstract suspend fun getTrackIds(recordId: Int): List<String>
@@ -91,7 +129,12 @@ abstract class RecordDao {
 
 
 data class RecordWithArtists(
-    @Embedded val record: Record,
-    @Relation(parentColumn = "id", entityColumn = "recordId")
+    val record: Record,
     val artists: List<RecordArtist>,
+)
+
+data class RecordWithDetails(
+    val record: Record,
+    val artists: List<RecordArtist>,
+    val tracks: List<RecordTrack>,
 )

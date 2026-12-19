@@ -56,9 +56,9 @@ class RecordRepository(private val dao: RecordDao) {
         )
     }
 
+    fun observeRecord(recordId: Int) = dao.observeRecord(recordId)
+
     fun observeRecords() = dao.observeRecords()
-
-    suspend fun getTrackIds(recordId: Int) = dao.getTrackIds(recordId)
-
+    
     suspend fun deleteRecord(recordId: Int) = dao.deleteRecord(recordId)
 }

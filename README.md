@@ -6,7 +6,7 @@
 
 인디/재즈 밴드의 공연을 관람 후 후기를 기록하는 애플리케이션
 
-<img src="./docs/images/mockup.png" width="360" alt="목업">
+<img src="./docs/images/mockup.png" width="450" alt="목업">
 
 ### 핵심 기능
 

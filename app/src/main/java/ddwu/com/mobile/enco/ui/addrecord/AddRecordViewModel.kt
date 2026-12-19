@@ -11,15 +11,18 @@ import ddwu.com.mobile.enco.data.repository.MusicRepository
 import ddwu.com.mobile.enco.data.repository.PlaceRepository
 import ddwu.com.mobile.enco.data.repository.RecordPhotoRepository
 import ddwu.com.mobile.enco.data.repository.RecordRepository
+import ddwu.com.mobile.enco.network.Album
 import ddwu.com.mobile.enco.network.ApiResult
 import ddwu.com.mobile.enco.network.Artist
 import ddwu.com.mobile.enco.network.MusicApiService.SearchType
+import ddwu.com.mobile.enco.network.SpotifyImage
 import ddwu.com.mobile.enco.network.Track
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
@@ -30,6 +33,7 @@ class AddRecordViewModel(
     private val musicRepository: MusicRepository,
     private val placeRepository: PlaceRepository,
     private val photoRepository: RecordPhotoRepository,
+    recordId: Int? = null,
 ) : ViewModel() {
 
     val titleState = TextFieldState()
@@ -46,7 +50,13 @@ class AddRecordViewModel(
     val trackSearchUiState: StateFlow<MusicUiState> = _trackSearchUiState.asStateFlow()
 
     private val _recordUiState =
-        MutableStateFlow(AddRecordUiState(performanceDate = LocalDate.now().toString()))
+        MutableStateFlow(
+            AddRecordUiState(
+                recordId = recordId,
+                performanceDate = LocalDate.now().toString(),
+                loading = recordId != null
+            )
+        )
     val recordUiState = _recordUiState.asStateFlow()
 
     private val _selectedArtists = MutableStateFlow<List<Artist>>(emptyList())
@@ -56,10 +66,80 @@ class AddRecordViewModel(
     val selectedTracks: StateFlow<List<Track>> = _selectedTracks.asStateFlow()
 
     init {
+        if (recordId != null) viewModelScope.launch { loadRecord(recordId) }
         viewModelScope.launch {
             snapshotFlow { titleState.text.toString() }.drop(1).collect {
                 _recordUiState.update { it.copy(titleError = null) }
             }
+        }
+    }
+
+    private suspend fun loadRecord(recordId: Int) {
+        val details = try {
+            recordRepository.observeRecord(recordId).first()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+        if (details == null) {
+            _recordUiState.update { it.copy(loading = false, loadFailed = true) }
+            return
+        }
+
+        val record = details.record
+        titleState.edit { replace(0, length, record.title) }
+        reviewState.edit { replace(0, length, record.review) }
+        _selectedArtists.value = details.artists.sortedBy { it.position }.map { savedArtist ->
+            val imageUrl = savedArtist.imageUrl
+            val images = if (imageUrl != null) listOf(SpotifyImage(imageUrl)) else null
+            Artist(savedArtist.artistId, savedArtist.artistName, images)
+        }
+        _selectedTracks.value = details.tracks.sortedBy { it.position }.map { savedTrack ->
+            val imageUrl = savedTrack.imageUrl
+            val albumImages = if (imageUrl != null) listOf(SpotifyImage(imageUrl)) else emptyList()
+            // The saved track has artist display names but no artist IDs.
+            val artistCredit = Artist(id = "", name = savedTrack.artistName, images = null)
+            Track(
+                id = savedTrack.trackId,
+                name = savedTrack.trackName,
+                artists = listOf(artistCredit),
+                album = Album(albumImages)
+            )
+        }
+        _recordUiState.update {
+            it.copy(
+                performanceDate = record.performanceDate,
+                imageUri = record.imageUri,
+                venueName = record.venueName.orEmpty(),
+                address = record.address,
+                latitude = record.latitude,
+                longitude = record.longitude,
+                placeId = record.placeId,
+                rating = record.rating,
+                loading = false
+            )
+        }
+
+        val placeId = record.placeId
+        if (placeId != null && record.latitude == null) {
+            loadSavedVenue(placeId)
+        }
+    }
+
+    private suspend fun loadSavedVenue(placeId: String) {
+        val place = try {
+            placeRepository.getPlace(placeId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        } ?: return
+
+        val current = _recordUiState.value
+        val stillNeedsSavedVenue = current.placeId == place.id && current.latitude == null
+        if (stillNeedsSavedVenue) {
+            updateVenue(place.name, place.address, place.latitude, place.longitude, place.id)
         }
     }
 
@@ -108,7 +188,8 @@ class AddRecordViewModel(
         _recordUiState.update { it.copy(rating = rating.coerceIn(0, 5)) }
 
     fun saveRecord() {
-        if (_recordUiState.value.saving || _recordUiState.value.saveCompleted) return
+        val current = _recordUiState.value
+        if (current.loading || current.loadFailed || current.saving || current.saveCompleted) return
         val title = titleState.text.toString().trim()
         if (title.isBlank()) {
             _recordUiState.update { it.copy(titleError = "공연 제목을 입력해 주세요") }
@@ -118,6 +199,7 @@ class AddRecordViewModel(
         _recordUiState.update { it.copy(saving = true, errorMessage = null) }
         val review = reviewState.text.toString()
         val draft = _recordUiState.value
+        val hasPlaceId = draft.placeId != null
         val artists = _selectedArtists.value
         val tracks = _selectedTracks.value
         viewModelScope.launch {
@@ -128,11 +210,10 @@ class AddRecordViewModel(
                         title = title,
                         performanceDate = draft.performanceDate,
                         imageUri = draft.imageUri,
-                        venueName = draft.venueName.ifBlank { null }
-                            .takeIf { draft.placeId == null },
-                        address = draft.address.takeIf { draft.placeId == null },
-                        latitude = draft.latitude.takeIf { draft.placeId == null },
-                        longitude = draft.longitude.takeIf { draft.placeId == null },
+                        venueName = if (hasPlaceId) null else draft.venueName.ifBlank { null },
+                        address = if (hasPlaceId) null else draft.address,
+                        latitude = if (hasPlaceId) null else draft.latitude,
+                        longitude = if (hasPlaceId) null else draft.longitude,
                         placeId = draft.placeId,
                         rating = draft.rating,
                         review = review
@@ -207,12 +288,18 @@ class AddRecordViewModel(
     fun toggleTrack(track: Track): TrackSelectionResult {
         while (true) {
             val current = _selectedTracks.value
-            val next = when {
-                current.any { it.id == track.id } -> current.filterNot { it.id == track.id }
-                current.size >= RecordTrack.MAX_TRACKS -> return TrackSelectionResult.LIMIT_REACHED
-                else -> current + track
+            val isAlreadySelected = current.any { it.id == track.id }
+            if (!isAlreadySelected && current.size >= RecordTrack.MAX_TRACKS) {
+                return TrackSelectionResult.LIMIT_REACHED
             }
-            if (_selectedTracks.compareAndSet(current, next)) return TrackSelectionResult.CHANGED
+            val next = if (isAlreadySelected) {
+                current.filterNot { it.id == track.id }
+            } else {
+                current + track
+            }
+            if (_selectedTracks.compareAndSet(current, next)) {
+                return TrackSelectionResult.CHANGED
+            }
         }
     }
 

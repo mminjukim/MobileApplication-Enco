@@ -14,6 +14,8 @@ data class AddRecordUiState(
     val saving: Boolean = false,
     val saveCompleted: Boolean = false,
     val placeId: String? = null,
+    val loading: Boolean = false,
+    val loadFailed: Boolean = false,
 ) {
     val editMode: Boolean
         get() = recordId != null

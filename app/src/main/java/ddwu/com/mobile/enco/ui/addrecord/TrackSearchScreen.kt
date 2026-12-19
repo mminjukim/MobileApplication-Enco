@@ -21,7 +21,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,14 +35,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import ddwu.com.mobile.enco.data.entity.RecordTrack
-import ddwu.com.mobile.enco.network.Album
-import ddwu.com.mobile.enco.network.Artist
-import ddwu.com.mobile.enco.network.SpotifyImage
 import ddwu.com.mobile.enco.network.Track
 import ddwu.com.mobile.enco.ui.components.EncoButton
 import ddwu.com.mobile.enco.ui.components.SearchBar
@@ -52,7 +47,6 @@ import ddwu.com.mobile.enco.ui.theme.EncoBorder
 import ddwu.com.mobile.enco.ui.theme.EncoColors
 import ddwu.com.mobile.enco.ui.theme.EncoRadius
 import ddwu.com.mobile.enco.ui.theme.EncoSpacing
-import ddwu.com.mobile.enco.ui.theme.EncoTheme
 import ddwu.com.mobile.enco.ui.theme.EncoType
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
@@ -171,7 +165,8 @@ fun TrackSearchContent(
                                 track = track,
                                 selected = selectedTracks.any { it.id == track.id },
                                 onSelectedChange = {
-                                    showLimitMessage = onToggleTrack(track) == TrackSelectionResult.LIMIT_REACHED
+                                    showLimitMessage =
+                                        onToggleTrack(track) == TrackSelectionResult.LIMIT_REACHED
                                 },
                                 modifier = Modifier.padding(horizontal = EncoSpacing.Space16)
                             )

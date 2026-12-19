@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import com.google.android.libraries.places.api.Places
 import com.google.android.libraries.places.api.model.Place
+import com.google.android.libraries.places.api.net.FetchPlaceRequest
 import com.google.android.libraries.places.api.net.SearchByTextRequest
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
@@ -30,6 +31,27 @@ class PlaceRepository(context: Context) {
             Places.initializeWithNewPlacesApiEnabled(applicationContext, apiKey)
         }
         Places.createClient(applicationContext)
+    }
+
+    suspend fun getPlace(placeId: String): PlaceSearchResult? {
+        val request = FetchPlaceRequest.newInstance(
+            placeId,
+            listOf(Place.Field.DISPLAY_NAME, Place.Field.FORMATTED_ADDRESS, Place.Field.LOCATION)
+        )
+        val place = suspendCancellableCoroutine<Place> { continuation ->
+            client.fetchPlace(request)
+                .addOnSuccessListener { continuation.resume(it.place) }
+                .addOnFailureListener { continuation.resumeWithException(it) }
+                .addOnCanceledListener { continuation.cancel() }
+        }
+        val point = place.location ?: return null
+        return PlaceSearchResult(
+            placeId,
+            place.displayName ?: place.formattedAddress.orEmpty(),
+            place.formattedAddress,
+            point.latitude,
+            point.longitude
+        )
     }
 
     // 구글맵 Places api 검색

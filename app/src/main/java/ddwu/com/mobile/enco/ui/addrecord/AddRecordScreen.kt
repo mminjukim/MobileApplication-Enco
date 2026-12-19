@@ -30,6 +30,7 @@ import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -84,6 +85,16 @@ fun AddRecordScreen(
     val uiState by viewModel.recordUiState.collectAsStateWithLifecycle()
     val artists by viewModel.selectedArtists.collectAsStateWithLifecycle()
     val tracks by viewModel.selectedTracks.collectAsStateWithLifecycle()
+    if (uiState.loading || uiState.loadFailed) {
+        Box(modifier.fillMaxSize().background(EncoColors.Background), contentAlignment = Alignment.Center) {
+            if (uiState.loading) CircularProgressIndicator(color = EncoColors.Primary)
+            else Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("기록을 불러오지 못했습니다.", color = EncoColors.TextSecondary)
+                TextButton(onClick = onClose) { Text("닫기") }
+            }
+        }
+        return
+    }
     var searchScreen by rememberSaveable { mutableStateOf<String?>(null) }
 
     val stateHolder = rememberSaveableStateHolder()

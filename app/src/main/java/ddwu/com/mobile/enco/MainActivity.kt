@@ -1,59 +1,62 @@
 package ddwu.com.mobile.enco
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.google.android.gms.maps.model.CameraPosition
-import com.google.android.gms.maps.model.LatLng
-import com.google.maps.android.compose.GoogleMap
-import com.google.maps.android.compose.rememberCameraPositionState
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import ddwu.com.mobile.enco.ui.main.MainScreen
+import ddwu.com.mobile.enco.ui.main.RecordViewModel
 import ddwu.com.mobile.enco.ui.theme.EncoTheme
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(
+                android.graphics.Color.TRANSPARENT
+            ),
+            navigationBarStyle = SystemBarStyle.dark(
+                android.graphics.Color.TRANSPARENT
+            )
+        )
+        val enco = application as EncoApplication
+        val mainViewModel: RecordViewModel by viewModels {
+            viewModelFactory {
+                initializer {
+                    RecordViewModel(enco.recordRepository)
+                }
+            }
+        }
         setContent {
             EncoTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                    TestMapScreen(
+                    MainScreen(
+                        viewModel = mainViewModel,
+                        onAddRecord = {
+                            startActivity(
+                                Intent(
+                                    this,
+                                    AddRecordActivity::class.java
+                                )
+                            )
+                        },
                         modifier = Modifier
                             .padding(innerPadding)
-                            .size(200.dp)
+                            .consumeWindowInsets(innerPadding)
                     )
                 }
             }
         }
     }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Composable
-fun TestMapScreen(modifier: Modifier = Modifier) {
-    GoogleMap(
-        modifier = modifier,
-        cameraPositionState = rememberCameraPositionState {
-            position = CameraPosition.fromLatLngZoom(LatLng(37.5665, 126.9780), 12f)
-        }
-    )
 }

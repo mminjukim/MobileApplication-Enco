@@ -47,7 +47,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,7 +79,9 @@ import java.time.format.DateTimeFormatter
 fun AddRecordScreen(
     viewModel: AddRecordViewModel,
     modifier: Modifier = Modifier,
-    onClose: () -> Unit = {}
+    onClose: () -> Unit = {},
+    onArtistSearch: () -> Unit,
+    onTrackSearch: () -> Unit
 ) {
     val uiState by viewModel.recordUiState.collectAsStateWithLifecycle()
     val artists by viewModel.selectedArtists.collectAsStateWithLifecycle()
@@ -95,38 +96,26 @@ fun AddRecordScreen(
         }
         return
     }
-    var searchScreen by rememberSaveable { mutableStateOf<String?>(null) }
-
-    val stateHolder = rememberSaveableStateHolder()
-
-    BackHandler(searchScreen != null || uiState.saving) {
-        if (!uiState.saving) searchScreen = null
-    }
-    when (searchScreen) {
-        "artist" -> ArtistSearchScreen(modifier, viewModel, onBack = { searchScreen = null })
-        "track" -> TrackSearchScreen(viewModel, modifier, onBack = { searchScreen = null })
-        else -> stateHolder.SaveableStateProvider("record-form") {
-            AddRecordContent(
-                uiState = uiState,
-                artists = artists,
-                tracks = tracks,
-                titleState = viewModel.titleState,
-                reviewState = viewModel.reviewState,
-                onSearchPlaces = viewModel::searchPlaces,
-                onCloseClick = onClose,
-                onSaveClick = viewModel::saveRecord,
-                onDateChange = viewModel::updateDate,
-                onImportPhoto = viewModel::importPhoto,
-                onCreateCameraPhoto = viewModel::createCameraPhoto,
-                onFinishCameraPhoto = viewModel::finishCameraPhoto,
-                onVenueChange = viewModel::updateVenue,
-                onRatingChange = viewModel::updateRating,
-                onArtistSearch = { searchScreen = "artist" },
-                onTrackSearch = { searchScreen = "track" },
-                modifier = modifier
-            )
-        }
-    }
+    BackHandler(enabled = uiState.saving) {}
+    AddRecordContent(
+        uiState = uiState,
+        artists = artists,
+        tracks = tracks,
+        titleState = viewModel.titleState,
+        reviewState = viewModel.reviewState,
+        onSearchPlaces = viewModel::searchPlaces,
+        onCloseClick = onClose,
+        onSaveClick = viewModel::saveRecord,
+        onDateChange = viewModel::updateDate,
+        onImportPhoto = viewModel::importPhoto,
+        onCreateCameraPhoto = viewModel::createCameraPhoto,
+        onFinishCameraPhoto = viewModel::finishCameraPhoto,
+        onVenueChange = viewModel::updateVenue,
+        onRatingChange = viewModel::updateRating,
+        onArtistSearch = onArtistSearch,
+        onTrackSearch = onTrackSearch,
+        modifier = modifier
+    )
     LaunchedEffect(uiState.saveCompleted) {
         if (uiState.saveCompleted) onClose()
     }

@@ -1,13 +1,13 @@
 package ddwu.com.mobile.enco.data.repository
 
-import ddwu.com.mobile.enco.data.RecordDao
+import ddwu.com.mobile.enco.data.datasource.RecordLocalDataSource
 import ddwu.com.mobile.enco.data.entity.Record
 import ddwu.com.mobile.enco.data.entity.RecordArtist
 import ddwu.com.mobile.enco.data.entity.RecordTrack
 import ddwu.com.mobile.enco.network.Artist
 import ddwu.com.mobile.enco.network.Track
 
-class RecordRepository(private val dao: RecordDao) {
+class RecordRepository(private val localDataSource: RecordLocalDataSource) {
 
     suspend fun addRecord(
         record: Record,
@@ -46,19 +46,19 @@ class RecordRepository(private val dao: RecordDao) {
         }
 
         if (editExisting) {
-            return dao.updateRecordWithDetails(record, recordArtists, recordTracks)
+            return localDataSource.updateRecordWithDetails(record, recordArtists, recordTracks)
         }
 
-        return dao.insertRecordWithDetails(
+        return localDataSource.insertRecordWithDetails(
             record = record,
             artists = recordArtists,
             tracks = recordTracks,
         )
     }
 
-    fun observeRecord(recordId: Int) = dao.observeRecord(recordId)
+    fun observeRecord(recordId: Int) = localDataSource.observeRecord(recordId)
 
-    fun observeRecords() = dao.observeRecords()
+    fun observeRecords() = localDataSource.observeRecords()
     
-    suspend fun deleteRecord(recordId: Int) = dao.deleteRecord(recordId)
+    suspend fun deleteRecord(recordId: Int) = localDataSource.deleteRecord(recordId)
 }

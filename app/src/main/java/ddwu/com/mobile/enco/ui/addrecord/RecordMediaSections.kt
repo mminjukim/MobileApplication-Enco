@@ -40,8 +40,8 @@ import com.google.maps.android.compose.MapsComposeExperimentalApi
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
-import ddwu.com.mobile.enco.data.CameraPhoto
-import ddwu.com.mobile.enco.data.PlaceSearchResult
+import ddwu.com.mobile.enco.data.repository.CameraPhoto
+import ddwu.com.mobile.enco.data.repository.PlaceSearchResult
 import ddwu.com.mobile.enco.ui.theme.EncoColors
 import ddwu.com.mobile.enco.ui.theme.EncoSize
 import ddwu.com.mobile.enco.ui.theme.EncoSpacing

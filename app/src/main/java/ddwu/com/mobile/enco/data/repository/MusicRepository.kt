@@ -1,4 +1,4 @@
-package ddwu.com.mobile.enco.data
+package ddwu.com.mobile.enco.data.repository
 
 import android.util.Base64
 import ddwu.com.mobile.enco.BuildConfig

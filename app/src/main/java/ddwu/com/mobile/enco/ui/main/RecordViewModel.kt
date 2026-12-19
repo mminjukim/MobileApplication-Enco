@@ -2,8 +2,8 @@ package ddwu.com.mobile.enco.ui.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import ddwu.com.mobile.enco.data.RecordRepository
 import ddwu.com.mobile.enco.data.RecordWithArtists
+import ddwu.com.mobile.enco.data.repository.RecordRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

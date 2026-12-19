@@ -21,7 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import ddwu.com.mobile.enco.data.PlaceSearchResult
+import ddwu.com.mobile.enco.data.repository.PlaceSearchResult
 import ddwu.com.mobile.enco.ui.theme.EncoColors
 import ddwu.com.mobile.enco.ui.theme.EncoSpacing
 import ddwu.com.mobile.enco.ui.theme.EncoType
@@ -66,13 +66,20 @@ fun PlaceSearchDialog(
                     LazyColumn(Modifier.heightIn(max = 280.dp)) {
                         items(results) { place ->
                             Column(
-                                Modifier.fillMaxWidth().clickable {
-                                    onSelected(place)
-                                }.padding(vertical = EncoSpacing.Space8)
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        onSelected(place)
+                                    }
+                                    .padding(vertical = EncoSpacing.Space8)
                             ) {
                                 Text(place.name, style = EncoType.Body)
                                 place.address?.let {
-                                    Text(it, style = EncoType.BodySmall, color = EncoColors.TextSecondary)
+                                    Text(
+                                        it,
+                                        style = EncoType.BodySmall,
+                                        color = EncoColors.TextSecondary
+                                    )
                                 }
                             }
                             RecordDivider()

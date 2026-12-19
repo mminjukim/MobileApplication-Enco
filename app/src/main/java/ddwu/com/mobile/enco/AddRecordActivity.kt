@@ -13,9 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import ddwu.com.mobile.enco.data.MusicRepository
-import ddwu.com.mobile.enco.ui.addrecord.AddRecordViewModel
+import ddwu.com.mobile.enco.data.repository.MusicRepository
 import ddwu.com.mobile.enco.ui.addrecord.AddRecordScreen
+import ddwu.com.mobile.enco.ui.addrecord.AddRecordViewModel
 import ddwu.com.mobile.enco.ui.theme.EncoTheme
 
 class AddRecordActivity : ComponentActivity() {
@@ -34,7 +34,10 @@ class AddRecordActivity : ComponentActivity() {
         val recordViewModelFactory = viewModelFactory {
             initializer {
                 AddRecordViewModel(
-                    enco.recordRepository, MusicRepository(), enco.placeRepository, enco.photoRepository
+                    enco.recordRepository,
+                    MusicRepository(),
+                    enco.placeRepository,
+                    enco.photoRepository
                 )
             }
         }

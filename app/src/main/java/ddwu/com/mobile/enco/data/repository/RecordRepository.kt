@@ -1,5 +1,6 @@
-package ddwu.com.mobile.enco.data
+package ddwu.com.mobile.enco.data.repository
 
+import ddwu.com.mobile.enco.data.RecordDao
 import ddwu.com.mobile.enco.data.entity.Record
 import ddwu.com.mobile.enco.data.entity.RecordArtist
 import ddwu.com.mobile.enco.data.entity.RecordTrack

@@ -1,18 +1,16 @@
 package ddwu.com.mobile.enco.ui.addrecord
 
 import android.net.Uri
-import ddwu.com.mobile.enco.data.RecordPhotoRepository
-import java.io.IOException
-
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import ddwu.com.mobile.enco.data.MusicRepository
-import ddwu.com.mobile.enco.data.PlaceRepository
-import ddwu.com.mobile.enco.data.RecordRepository
 import ddwu.com.mobile.enco.data.entity.Record
 import ddwu.com.mobile.enco.data.entity.RecordTrack
+import ddwu.com.mobile.enco.data.repository.MusicRepository
+import ddwu.com.mobile.enco.data.repository.PlaceRepository
+import ddwu.com.mobile.enco.data.repository.RecordPhotoRepository
+import ddwu.com.mobile.enco.data.repository.RecordRepository
 import ddwu.com.mobile.enco.network.ApiResult
 import ddwu.com.mobile.enco.network.Artist
 import ddwu.com.mobile.enco.network.MusicApiService.SearchType
@@ -24,6 +22,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.IOException
 import java.time.LocalDate
 
 class AddRecordViewModel(

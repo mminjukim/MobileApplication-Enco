@@ -1,8 +1,6 @@
 package ddwu.com.mobile.enco.ui.addrecord
 
 import android.net.Uri
-import ddwu.com.mobile.enco.data.CameraPhoto
-
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -62,7 +60,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import ddwu.com.mobile.enco.R
-import ddwu.com.mobile.enco.data.PlaceSearchResult
+import ddwu.com.mobile.enco.data.repository.CameraPhoto
+import ddwu.com.mobile.enco.data.repository.PlaceSearchResult
 import ddwu.com.mobile.enco.network.Artist
 import ddwu.com.mobile.enco.network.Track
 import ddwu.com.mobile.enco.ui.theme.EncoBorder
@@ -327,7 +326,12 @@ private fun AddRecordContent(
                 )
             }
 
-            RecordPhotoSection(uiState.imageUri, onImportPhoto, onCreateCameraPhoto, onFinishCameraPhoto)
+            RecordPhotoSection(
+                uiState.imageUri,
+                onImportPhoto,
+                onCreateCameraPhoto,
+                onFinishCameraPhoto
+            )
             RecordVenueSection(uiState, onVenueChange, onSearchPlaces, preview)
 
             Column(verticalArrangement = Arrangement.spacedBy(EncoSpacing.Space8)) {
